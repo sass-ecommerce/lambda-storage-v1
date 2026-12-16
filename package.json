@@ -1,0 +1,37 @@
+{
+  "name": "lambda-storage-v1",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node esbuild.config.js",
+    "package": "for dir in .build/*/; do name=$(basename \"$dir\"); zip -j \"${name}.zip\" \"${dir}index.js\" \"${dir}index.js.map\"; done",
+    "dev": "serverless offline start",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
+    "test": "jest",
+    "test:watch": "jest --watch"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1191.0",
+    "@aws-sdk/s3-request-presigner": "^3.1191.0",
+    "aws-jwt-verify": "^5.2.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.165",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.24.2",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^9.1.2",
+    "jest": "^30.5.2",
+    "prettier": "^3.10.3",
+    "serverless-offline": "^14.8.5",
+    "ts-jest": "^29.4.15",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}

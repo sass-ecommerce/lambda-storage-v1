@@ -1,0 +1,123 @@
+openapi: "3.0.1"
+info:
+  title: "${api_name}"
+  version: "1.0"
+  description: >-
+    URLs de S3 y CloudFront para las imágenes. Mismo contrato que /api/storage
+    del backend Nest. La validación del token y de los parámetros la hace la
+    Lambda (para devolver el formato { code, message, errors } del backend),
+    no API Gateway.
+
+# Respuestas que genera API Gateway sin invocar la Lambda, con la misma envoltura.
+x-amazon-apigateway-gateway-responses:
+  MISSING_AUTHENTICATION_TOKEN:
+    # En REST APIs, una ruta inexistente responde 403 "Missing Authentication Token".
+    statusCode: 404
+    responseTemplates:
+      application/json: '{"code": 404, "message": "Resource not found", "errors": null}'
+  RESOURCE_NOT_FOUND:
+    statusCode: 404
+    responseTemplates:
+      application/json: '{"code": 404, "message": "Resource not found", "errors": null}'
+  THROTTLED:
+    statusCode: 429
+    responseTemplates:
+      application/json: '{"code": 429, "message": "Too many requests", "errors": null}'
+  DEFAULT_5XX:
+    responseTemplates:
+      application/json: '{"code": 500, "message": "Internal server error", "errors": null}'
+
+paths:
+  /storage/presigned-upload:
+    post:
+      summary: URL firmada (PUT) para subir una imagen a S3. Requiere Authorization Bearer <accessToken>
+      parameters:
+        - name: Authorization
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PresignedUploadRequest"
+      responses:
+        "200":
+          description: data = { uploadUrl, key }
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        httpMethod: POST
+        uri: "${lambda_invoke_uri}"
+        passthroughBehavior: when_no_match
+
+  /storage/presigned-view:
+    get:
+      summary: URL pública de CloudFront para una key (pública, sin token)
+      parameters:
+        - name: key
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: data = { viewUrl }
+        "400":
+          $ref: "#/components/responses/Error"
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        # Las integraciones Lambda proxy siempre invocan con POST.
+        httpMethod: POST
+        uri: "${lambda_invoke_uri}"
+        passthroughBehavior: when_no_match
+
+components:
+  responses:
+    Error:
+      description: Error con código de negocio
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+  schemas:
+    PresignedUploadRequest:
+      type: object
+      required: [folder, fileName, contentType]
+      properties:
+        folder:
+          type: string
+          enum: [products, variants, avatars, stores, collections]
+        fileName:
+          type: string
+          description: Nombre con extensión de imagen (jpg, jpeg, png, webp, heic, heif)
+        contentType:
+          type: string
+          enum: [image/jpeg, image/png, image/webp, image/heic, image/heif]
+        primaryIdentifier:
+          type: string
+          description: Id del producto, tienda o colección (por defecto, el sub del usuario)
+        secondaryIdentifier:
+          type: string
+          description: Id de la variante (solo folder=variants)
+    Error:
+      type: object
+      properties:
+        code:
+          type: integer
+          description: Código de negocio (50) o status HTTP
+        message:
+          type: string
+        errors:
+          type: array
+          nullable: true
+          items:
+            type: string

@@ -1,0 +1,10 @@
+httpStorage:
+  handler: src/http-storage/index.httpStorage
+  description: HTTP handler — URLs firmadas de subida a S3 y URLs públicas de CloudFront
+  events:
+    - httpApi:
+        path: /storage/presigned-upload
+        method: post
+    - httpApi:
+        path: /storage/presigned-view
+        method: get
