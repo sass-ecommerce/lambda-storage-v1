@@ -3,7 +3,7 @@ REGION: us-east-1
 # Valores de SSM (/dev/ctv/...). Exportarlos en el shell antes de `npm run dev`:
 #   S3_BUCKET_NAME        ← nombre del bucket de /dev/ctv/s3/products-bucket-arn
 #   CLOUDFRONT_DOMAIN     ← /dev/ctv/cdn/products-domain-name
-#   COGNITO_USER_POOL_ID  ← /dev/ctv/cognito/user-pool-id
+#   COGNITO_USER_POOL_ID  ← /dev/ctv/cognito/user-pool-id   (solo local: en AWS valida lambda-authorizer-v1)
 #   COGNITO_CLIENT_ID     ← /dev/ctv/cognito/app-client-id
 S3_BUCKET_NAME: ${env:S3_BUCKET_NAME}
 S3_UPLOAD_URL_EXPIRES_IN: '900'

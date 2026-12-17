@@ -15,16 +15,15 @@ module "lambda" {
   timeout            = 10
   log_retention_days = 7
 
-  # La URL firmada usa las credenciales del rol: el rol compartido ya permite
-  # s3:PutObject en ${project}-*-${stage}/* (ctv-infraestructura-aws/infra/main.tf).
+  # La URL firmada usa las credenciales del rol compartido: necesita
+  # s3:PutObject sobre el bucket, que se concede en local.lambda_s3_bucket_arns
+  # de ctv-infraestructura-aws/infra/main.tf.
   environment_variables = {
     STAGE                    = var.stage
     REGION                   = var.aws_region
     S3_BUCKET_NAME           = var.s3_bucket_name
     S3_UPLOAD_URL_EXPIRES_IN = "900"
     CLOUDFRONT_DOMAIN        = var.cloudfront_domain
-    COGNITO_USER_POOL_ID     = var.cognito_user_pool_id
-    COGNITO_CLIENT_ID        = var.cognito_app_client_id
   }
 
   tags = var.tags

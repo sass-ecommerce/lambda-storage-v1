@@ -4,8 +4,8 @@ import {
   APIGatewayProxyStructuredResultV2,
 } from 'aws-lambda';
 import { errorResponse, successResponse } from '../common';
-import { CognitoUser, verifyAccessToken } from './access-token.verifier';
-import { InvalidJsonBodyError, RouteNotFoundError, UnauthorizedError } from './storage.errors';
+import { getAuthenticatedUser } from './authenticated-user';
+import { InvalidJsonBodyError, RouteNotFoundError } from './storage.errors';
 import { parseInput, presignedUploadSchema, presignedViewSchema } from './storage.schemas';
 import * as storageService from './storage.service';
 
@@ -39,35 +39,11 @@ const getBody = (event: StorageEvent): unknown => {
 const getQuery = (event: StorageEvent): Record<string, string | undefined> =>
   event.queryStringParameters ?? {};
 
-/** Mismo criterio que ExtractJwt.fromAuthHeaderAsBearerToken de passport-jwt. */
-const getBearerToken = (event: StorageEvent): string | null => {
-  const header = Object.entries(event.headers ?? {}).find(
-    ([name]) => name.toLowerCase() === 'authorization',
-  )?.[1];
-  const match = header?.match(/^Bearer\s+(\S+)$/i);
-  return match ? match[1] : null;
-};
-
-/** Equivale al CognitoJwtGuard de Nest en las rutas que no son @Public(). */
-const authenticate = async (event: StorageEvent): Promise<CognitoUser> => {
-  const token = getBearerToken(event);
-  if (!token) {
-    throw new UnauthorizedError();
-  }
-  try {
-    return await verifyAccessToken(token);
-  } catch (error) {
-    console.warn(
-      `Cognito JWT validation failed: ${error instanceof Error ? error.message : error}`,
-    );
-    throw new UnauthorizedError();
-  }
-};
-
 // Mismas respuestas que backend-chapa-tu-venta/src/storage/storage.controller.ts.
 const routes: Record<string, RouteHandler> = {
   'POST /storage/presigned-upload': async (event) => {
-    const user = await authenticate(event);
+    // El token ya lo validó lambda-authorizer-v1 (equivale al CognitoJwtGuard de Nest).
+    const user = await getAuthenticatedUser(event);
     const input = parseInput(presignedUploadSchema, getBody(event));
     const data = await storageService.generateUploadUrl(input, user);
     return successResponse(200, 'Presigned upload URL generated', data);

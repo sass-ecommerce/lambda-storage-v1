@@ -4,12 +4,9 @@ data "aws_ssm_parameter" "lambda_role_arn" {
   name = "/${local.stage}/${local.project}/iam/lambda-role-arn"
 }
 
-data "aws_ssm_parameter" "cognito_user_pool_id" {
-  name = "/${local.stage}/${local.project}/cognito/user-pool-id"
-}
-
-data "aws_ssm_parameter" "cognito_app_client_id" {
-  name = "/${local.stage}/${local.project}/cognito/app-client-id"
+# Publicado por lambda-authorizer-v1: se despliega antes que este repo.
+data "aws_ssm_parameter" "authorizer_arn" {
+  name = "/${local.stage}/${local.project}/lambda/authorizer-arn"
 }
 
 data "aws_ssm_parameter" "products_bucket_arn" {

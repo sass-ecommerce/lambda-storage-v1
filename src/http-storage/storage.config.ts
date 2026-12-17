@@ -19,6 +19,4 @@ export const storageConfig = {
   bucketName: requireEnv('S3_BUCKET_NAME'),
   uploadUrlExpiresIn: Number(process.env.S3_UPLOAD_URL_EXPIRES_IN ?? '900'),
   cloudfrontBaseUrl: toCloudfrontBaseUrl(requireEnv('CLOUDFRONT_DOMAIN')),
-  userPoolId: requireEnv('COGNITO_USER_POOL_ID'),
-  clientId: requireEnv('COGNITO_CLIENT_ID'),
 };

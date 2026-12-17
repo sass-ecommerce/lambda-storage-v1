@@ -4,12 +4,22 @@ info:
   version: "1.0"
   description: >-
     URLs de S3 y CloudFront para las imágenes. Mismo contrato que /api/storage
-    del backend Nest. La validación del token y de los parámetros la hace la
-    Lambda (para devolver el formato { code, message, errors } del backend),
-    no API Gateway.
+    del backend Nest. El token lo valida la Lambda authorizer compartida
+    (lambda-authorizer-v1); los parámetros, la Lambda de storage (para devolver
+    el formato { code, message, errors } del backend).
 
 # Respuestas que genera API Gateway sin invocar la Lambda, con la misma envoltura.
 x-amazon-apigateway-gateway-responses:
+  UNAUTHORIZED:
+    # El authorizer rechazó el token (ausente, mal formado, inválido o vencido).
+    # Mismo cuerpo que el UnauthorizedException del CognitoJwtGuard de Nest.
+    statusCode: 401
+    responseTemplates:
+      application/json: '{"code": 401, "message": "Invalid or expired token", "errors": null}'
+  ACCESS_DENIED:
+    statusCode: 403
+    responseTemplates:
+      application/json: '{"code": 403, "message": "Forbidden", "errors": null}'
   MISSING_AUTHENTICATION_TOKEN:
     # En REST APIs, una ruta inexistente responde 403 "Missing Authentication Token".
     statusCode: 404
@@ -31,6 +41,8 @@ paths:
   /storage/presigned-upload:
     post:
       summary: URL firmada (PUT) para subir una imagen a S3. Requiere Authorization Bearer <accessToken>
+      security:
+        - LambdaAuthorizer: []
       parameters:
         - name: Authorization
           in: header
@@ -80,6 +92,21 @@ paths:
         passthroughBehavior: when_no_match
 
 components:
+  securitySchemes:
+    # Lambda authorizer compartido (lambda-authorizer-v1). Valida el access
+    # token de Cognito y deja { sub, userId, tenantId } en
+    # event.requestContext.authorizer. El resultado se cachea por token.
+    LambdaAuthorizer:
+      type: apiKey
+      name: Authorization
+      in: header
+      x-amazon-apigateway-authtype: custom
+      x-amazon-apigateway-authorizer:
+        type: token
+        authorizerUri: "${authorizer_invoke_uri}"
+        identitySource: method.request.header.Authorization
+        authorizerResultTtlInSeconds: 300
+
   responses:
     Error:
       description: Error con código de negocio
