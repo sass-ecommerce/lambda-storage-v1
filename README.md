@@ -20,4 +20,4 @@ npm run dev
 
 ## Despliegue
 
-Con Terraform desde GitHub Actions (`.github/workflows/terraform.yml`): `develop` → dev, `staging` → staging, `main` → prod. Requiere `lambda-authorizer-v1` desplegado antes en el mismo ambiente. La URL del API queda en el output `api_storage_base_url`.
+Con Terraform desde GitHub Actions (`.github/workflows/terraform.yml`): `develop` → dev, `staging` → staging, `main` → prod. Las rutas HTTP están en la API única, `ctv-infrastructure-api-01`.
