@@ -205,6 +205,26 @@ describe('GET /storage/presigned-view', () => {
 });
 
 describe('router', () => {
+  it('atiende la ruta /admin de la API única con el usuario del authorizer', async () => {
+    const { status, body } = await httpStorage(
+      restEvent('POST', '/admin/storage/presigned-upload', {
+        body: validUpload,
+        authorizer: AUTHORIZED,
+      }),
+    ).then(parse);
+
+    expect(status).toBe(200);
+    expect(body.data.key).toMatch(/^tenant-1\/products\/prod-1\//);
+  });
+
+  it('exige el usuario del authorizer también en /admin', async () => {
+    const { status } = await httpStorage(
+      restEvent('POST', '/admin/storage/presigned-upload', { body: validUpload }),
+    ).then(parse);
+
+    expect(status).toBe(401);
+  });
+
   it('responde 404 en una ruta desconocida', async () => {
     const { status, body } = await httpStorage(restEvent('GET', '/storage/otra')).then(parse);
 
