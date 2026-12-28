@@ -16,7 +16,8 @@ type RouteHandler = (event: StorageEvent) => Promise<StorageResult>;
 
 const getRoute = (event: StorageEvent): { method: string; path: string } => {
   if ('httpMethod' in event) {
-    return { method: event.httpMethod, path: event.resource };
+    // La API única (ctv-infrastructure-api-01) expone estas rutas bajo /admin.
+    return { method: event.httpMethod, path: event.resource.replace(/^\/admin(?=\/)/, '') };
   }
   const [method, path] = event.routeKey.split(' ');
   return { method, path };

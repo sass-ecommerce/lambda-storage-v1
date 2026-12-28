@@ -11,7 +11,9 @@ Lambda `http-storage`: migración a serverless del módulo `storage` de `backend
 | `POST /storage/presigned-upload` | `Authorization: Bearer <accessToken>` de Cognito | `{ code: 200, message, data: { uploadUrl, key } }` |
 | `GET /storage/presigned-view?key=` | Pública | `{ code: 200, message, data: { viewUrl } }` |
 
-Una sola Lambda con router (`src/http-storage/http-storage.controller.ts`) detrás de la API única, `ctv-infrastructure-api-01`.
+En la API única (`ctv-infrastructure-api-01`) la subida es `POST /admin/storage/presigned-upload`; la Lambda acepta la ruta con y sin `/admin`.
+
+Una sola Lambda con router (`src/http-storage/http-storage.controller.ts`) detrás de la API única.
 
 ## Reglas
 
