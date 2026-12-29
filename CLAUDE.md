@@ -18,7 +18,7 @@ Una sola Lambda con router (`src/http-storage/http-storage.controller.ts`) detr�
 ## Reglas
 
 - **Contrato idéntico a Nest:** envoltura `{ code, message, data }` / `{ code, message, errors }`, mensajes de validación de class-validator (`storage.schemas.ts`) y códigos de negocio (`storage.errors.ts`). Los clientes cambian solo la URL base.
-- **Keys de S3 idénticas a `s3.service.ts` de Nest:** `{tenantId}/{folder}/{id}/...`. El backend y las Lambdas de lectura de `lambda-users-products-v1` dependen de ese formato.
+- **Keys de S3 idénticas a `s3.service.ts` de Nest:** `{tenantId}/{folder}/{id}/...`. `lambda-products-v1`, `lambda-collections-v1` y `lambda-tenants-v1` validan ese formato al guardar una imagen.
 - **El token lo valida la Lambda authorizer compartida (`lambda-authorizer-v1`)**, no esta Lambda. API Gateway la invoca en las rutas con `security: LambdaAuthorizer` y deja `{ sub, userId, tenantId }` en `event.requestContext.authorizer` (los opcionales llegan como `''`). `authenticated-user.ts` los lee; una ruta protegida sin ese contexto responde 401.
 - **Solo en local** (serverless-offline, `IS_OFFLINE=true`) no hay authorizer: `local-token.verifier.ts` valida el Bearer token con las mismas reglas (`aws-jwt-verify`, token_use=access y client_id). Por eso `COGNITO_USER_POOL_ID`/`COGNITO_CLIENT_ID` solo existen en `config/dev.yml`, no en la Lambda desplegada.
 - Los rechazos del authorizer (401 y 403) los responde la API única.
